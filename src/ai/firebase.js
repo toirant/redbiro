@@ -25,7 +25,7 @@ export const app = initializeApp(cloudConfigured ? realConfig : LOCAL_ONLY_CONFI
 
 // Defaults, overridable from Firebase Remote Config when a project is configured.
 export const settings = {
-  cloud_model: env.VITE_CLOUD_MODEL || "gemini-3.8-flash",
+  cloud_model: env.VITE_CLOUD_MODEL || "gemini-4-hydrogen",
   fallback_model: env.VITE_FALLBACK_MODEL || "gemini-3.5-flash-lite",
   review_threshold: 0.6,
 };

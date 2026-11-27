@@ -19,7 +19,7 @@ The marking work is high-volume, it involves minors' work, and it often happens 
 |---|---|---|---|
 | Read one script photo (handwriting to text) | **On-device** (Gemini Nano, multimodal) | `ONLY_ON_DEVICE` with the privacy lock on (default), `PREFER_ON_DEVICE` if the teacher allows cloud fallback | Pupils' work never leaves the laptop. Works offline. No per-script cost. 60–150 scripts per class would burn a shared free cloud quota. |
 | Tick each one-point check yes/no | **On-device** | same | Small yes/no judgements suit a small model. **The page totals the ticks**, so Nano never does arithmetic. |
-| Question + model answer (or a photo/PDF of the paper) to one-point checks that sum to the max mark | **Cloud** (Gemini, `gemini-3.8-flash` by default) | `PREFER_IN_CLOUD`, falls back to Nano when offline | Runs once per test. Needs subject knowledge. PDFs are cloud-only. No pupil data. |
+| Question + model answer (or a photo/PDF of the paper) to one-point checks that sum to the max mark | **Cloud** (Gemini, `gemini-4-hydrogen` by default) | `PREFER_IN_CLOUD`, falls back to Nano when offline | Runs once per test. Needs subject knowledge. PDFs are cloud-only. No pupil data. |
 | Class report: common mistakes, 10-minute re-teach plan, practice questions | **Cloud** | `PREFER_IN_CLOUD`, falls back to Nano when offline | Runs once per class. Input is **anonymised per-check counts** (plus optional generic mistake tags). The teacher sees the exact JSON payload before sending. |
 
 Every result shows where it ran, read from `response.inferenceSource`: **🔒 On this laptop** (`ON_DEVICE`) or **☁ Cloud** (`IN_CLOUD`).
