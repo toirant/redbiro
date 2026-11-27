@@ -40,7 +40,7 @@ RedBiro checks `LanguageModel.availability()` before every locked call and refus
 
 ## Firebase products used
 - **Firebase AI Logic** (`firebase/ai`): hybrid inference with `InferenceMode.ONLY_ON_DEVICE`, `PREFER_ON_DEVICE` and `PREFER_IN_CLOUD`; `initializeDeviceModel()` with download progress; structured output on both sides (`onDeviceParams.promptOptions.responseConstraint` and `inCloudParams.generationConfig.responseSchema`); and `inferenceSource`. See [`src/ai/firebase.js`](src/ai/firebase.js) and [`src/ai/engine.js`](src/ai/engine.js).
-- **App Check** (required by AI Logic): reCAPTCHA v3 provider for the hosted app, or the debug provider for local development.
+- **App Check** (required by AI Logic): `ReCaptchaEnterpriseProvider` for the hosted app (falls back to `ReCaptchaV3Provider` for an existing Classic key), or the debug provider on localhost only. See [`src/ai/appcheck-config.js`](src/ai/appcheck-config.js).
 - **Remote Config** (optional): `cloud_model`, `fallback_model`, `review_threshold`.
 - Gemini Developer API on the **Spark (no-cost) plan**, with no billing account.
 
@@ -68,8 +68,12 @@ npm run build && npx vite preview --port 4173 & python3 tests/e2e_mock.py   # he
 1. Go to <https://console.firebase.google.com>, **Create a project** (Google Analytics not needed). It starts on the free **Spark** plan; don't upgrade.
 2. **Build → AI Logic → Get started → Gemini Developer API** (the no-cost option). Follow the workflow; it enables the APIs and enforces App Check.
 3. **Project settings → Your apps → Web app (</>)**. Register it and copy the config values into `.env.local` (see [`.env.example`](.env.example)).
-4. App Check: **Security → App Check → Apps → your web app → reCAPTCHA v3**. Create a free v3 site key at <https://www.google.com/recaptcha/admin> for your hosting domain and paste the secret into Firebase. Put the site key in `VITE_RECAPTCHA_SITE_KEY`.
-   For localhost, set `VITE_APPCHECK_DEBUG=true` instead, open the app, copy the debug token from the console, and register it under **Manage debug tokens**.
+4. App Check: new reCAPTCHA Classic (v3) keys can no longer be created ([migration overview](https://docs.cloud.google.com/recaptcha/docs/migration-overview)), so use **reCAPTCHA Enterprise**. Firebase console calls it **Fraud Defense**.
+   - Go to **Security → App Check → Apps → your web app → reCAPTCHA Enterprise / Fraud Defense**.
+   - Create a **website** key in the same Google Cloud project, for your hosting domain (e.g. `redbiro.vercel.app`), and register it there.
+   - Put the key ID (the site key) in `VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`.
+   - If you already have a Classic v3 key, `VITE_RECAPTCHA_SITE_KEY` still works and is used only when the Enterprise variable is empty.
+   For localhost, set `VITE_APPCHECK_DEBUG=true` instead (the debug provider is ignored on any other hostname), open the app, copy the debug token from the console, and register it under **Manage debug tokens**.
 5. Optional: under **Remote Config**, add `cloud_model`, `fallback_model` and `review_threshold`.
 
 ### Testing without Gemini Nano
@@ -87,6 +91,7 @@ Without Nano and without mock, the privacy lock refuses to mark. If a Firebase p
 ## Project layout
 ```
 src/ai/firebase.js   Firebase app, App Check, Remote Config, hybrid model factory
+src/ai/appcheck-config.js  picks reCAPTCHA Enterprise / v3 / debug provider
 src/ai/engine.js     transcribe / tick / buildRubric / reteachReport, privacy guard, JSON retry
 src/ai/mock-lm.js    test double for window.LanguageModel (?mock=1 only)
 src/lib/rubric.js    one-point checks: normalise, sum, offline rubric splitter

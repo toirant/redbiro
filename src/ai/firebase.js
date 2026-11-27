@@ -1,6 +1,7 @@
 // Firebase AI Logic setup. One Firebase app, App Check, optional Remote Config, and a factory for
 // hybrid GenerativeModel instances (one per task, because schema and mode are per instance).
 import { initializeApp } from "firebase/app";
+import { chooseAppCheck } from "./appcheck-config.js";
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, InferenceSource } from "firebase/ai";
 
 const env = import.meta.env;
@@ -30,13 +31,18 @@ export const settings = {
 };
 
 let appCheckReady = Promise.resolve();
+export const appCheck = cloudConfigured ? chooseAppCheck(env, location.hostname) : { provider: "none" };
 if (cloudConfigured) {
   appCheckReady = (async () => {
-    const { initializeAppCheck, ReCaptchaV3Provider } = await import("firebase/app-check");
-    if (env.VITE_APPCHECK_DEBUG_TOKEN) self.FIREBASE_APPCHECK_DEBUG_TOKEN = env.VITE_APPCHECK_DEBUG_TOKEN;
-    else if (env.VITE_APPCHECK_DEBUG === "true") self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
-    const siteKey = env.VITE_RECAPTCHA_SITE_KEY || "debug-provider-only";
-    initializeAppCheck(app, { provider: new ReCaptchaV3Provider(siteKey), isTokenAutoRefreshEnabled: true });
+    const { initializeAppCheck, ReCaptchaEnterpriseProvider, ReCaptchaV3Provider } = await import("firebase/app-check");
+    if (appCheck.debugToken) self.FIREBASE_APPCHECK_DEBUG_TOKEN = appCheck.debugToken;
+    if (appCheck.provider === "none") {
+      console.warn("[RedBiro] No reCAPTCHA site key set: cloud calls will be rejected while App Check is enforced.");
+    }
+    const provider = appCheck.provider === "enterprise"
+      ? new ReCaptchaEnterpriseProvider(appCheck.siteKey)
+      : new ReCaptchaV3Provider(appCheck.siteKey);
+    initializeAppCheck(app, { provider, isTokenAutoRefreshEnabled: true });
   })().catch((e) => console.warn("[RedBiro] App Check init failed", e));
 }
 
