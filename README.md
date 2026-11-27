@@ -4,6 +4,8 @@ RedBiro is a Chrome web app for teachers of very large classes. The teacher phot
 **Gemini Nano runs on the laptop.** It reads the handwriting and ticks each point of the rubric. RedBiro adds up the mark and the teacher reviews it.
 **Gemini in the cloud** is used only twice per test, for work that involves no student data: building the rubric, and writing the re-teach report from **anonymised class totals**.
 
+**Live app:** https://redbiro.vercel.app (open in desktop Chrome with Gemini Nano for on-device marking; add `?mock=1` to try it with the test double)
+
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference** (`firebase/ai`, `getGenerativeModel({ mode: InferenceMode.* })`).
 
 > "Red biro" is what many West African teachers call the red pen they mark with.

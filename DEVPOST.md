@@ -60,7 +60,7 @@ Every result carries a badge read from `inferenceSource`: **🔒 On this laptop*
 firebase-ai-logic, gemini-nano, gemini-api, chrome-prompt-api, firebase-app-check, firebase-remote-config, javascript, vite, indexeddb, playwright, vitest
 
 ## Links (fill in)
-- Live app: <VERCEL URL>
+- Live app: https://redbiro.vercel.app
 - Code: https://github.com/toirant/redbiro
 - Video: <YOUTUBE URL>
 
