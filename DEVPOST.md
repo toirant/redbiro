@@ -1,0 +1,68 @@
+# RedBiro: Devpost write-up (draft)
+
+**Tagline:** Mark a whole class of handwritten scripts on your laptop, offline, without pupils' work ever leaving it.
+
+**Platform:** Web (Chrome desktop), Gemini Nano via Firebase AI Logic hybrid inference.
+
+## Inspiration
+In Nigeria the 2024/25 school census puts the average at about 60 learners per classroom, and many public-school teachers mark for classes of 100 or more. One continuous-assessment test can take a whole weekend to mark, so pupils get their feedback weeks late, if at all.
+AI marking tools exist, but they upload children's work to a server. They also need a steady connection and cost money per page, and teachers in staff rooms on patchy networks often have none of those.
+The laptop on the teacher's desk is exactly where Chrome's Gemini Nano runs.
+
+## What it does
+1. **Rubric (cloud, once per test).** The teacher types the question and model answer, or attaches a photo or PDF of the marking scheme. Gemini in the cloud turns it into **one-point checks** that must add up to the max mark. The teacher can edit any of them. No pupil data is involved.
+2. **Marking (on this laptop, every script).** The teacher photographs each answer (file upload or webcam). Gemini Nano reads the handwriting and then ticks every check yes/no with a short quote as evidence. **RedBiro adds up the ticks itself**, so the small model never does arithmetic.
+3. **Review.** Low-confidence scripts are flagged. The teacher clicks any ✓/✗ to override it, and the total updates. Changes are tracked and exported.
+4. **Re-teach report (cloud, once per class).** Only **anonymised per-check counts** leave the laptop, plus optional generic mistake tags. The teacher sees the exact JSON before it is sent. Gemini returns the most common mistakes, a 10-minute re-teach plan and practice questions.
+
+Every result carries a badge read from `inferenceSource`: **🔒 On this laptop** or **☁ Cloud**. A footer counts the KB of pupil work uploaded, which is **0** while the privacy lock is on.
+
+## How we built it (Firebase AI Logic)
+- `firebase/ai`: `getAI(app, { backend: new GoogleAIBackend() })` and one `getGenerativeModel` per task, because mode and schema are per instance.
+  - Marking models use `InferenceMode.ONLY_ON_DEVICE` (privacy lock, the default) or `PREFER_ON_DEVICE` (the teacher opts in to cloud fallback).
+  - Rubric and report models use `PREFER_IN_CLOUD`. When the laptop is offline they **fall back to Nano**, so the whole app still works with no internet.
+- Structured JSON on both sides: `onDeviceParams.promptOptions.responseConstraint` for Nano and `inCloudParams.generationConfig.responseSchema` for the cloud.
+- `initializeDeviceModel()` runs from a click, with download progress. `response.inferenceSource` drives the badges and the upload counter.
+- Multimodal on-device input: JPEG photos, downscaled to 768 px on the long edge to stay inside Nano's per-request token limit.
+- **App Check**, which AI Logic requires (reCAPTCHA v3 for the hosted app, the debug provider locally). **Remote Config** sets the cloud model and the review threshold.
+- Gemini Developer API on the free Spark plan. No billing account.
+- Vanilla JS + Vite. IndexedDB for tests, photos and marks. A service worker for offline use.
+- A `?mock=1` test double for `window.LanguageModel` lets the full Firebase AI Logic path run in headless Chrome. There are unit tests (vitest) and an end-to-end Playwright test.
+
+## Challenges we ran into
+- **Small models and sums.** Asking Nano for a total mark was unreliable. Splitting the rubric into one-point checks, asking only yes/no for each, and adding up the ticks in code was the method that worked best in our go/no-go test.
+- **Broken JSON.** Even with a response constraint, CPU Nano occasionally returns malformed JSON. RedBiro parses forgivingly and retries once.
+- **A privacy gap in hybrid mode.** In a browser without the Prompt API, the SDK has no on-device adapter and sends requests to the cloud even in `ONLY_ON_DEVICE`. We added an explicit availability guard so a locked script is never uploaded.
+- **Speed on CPU.** On a CPU-only laptop Nano takes up to about a minute per script. RedBiro marks in a queue that the teacher can leave running and stop at any time. The timer counts only active model time.
+- **Honest testing without real pupils.** We used only synthetic, computer-drawn scripts so that no child's work appears anywhere.
+
+## Accomplishments that we're proud of
+- The hybrid split is the product design, not just a fallback: per-pupil work stays on the device, and once-per-test planning goes to the cloud.
+- A teacher can see exactly what leaves the laptop.
+- It works fully offline, including the rubric and report (on Nano) when there's no connection.
+
+## What we learned
+- Single-turn, schema-constrained, one-decision-per-check prompts get far more out of an on-device model than one big "mark this" prompt.
+- `inferenceSource` is what makes hybrid behaviour visible and trustworthy to users.
+
+## Results so far (no invented numbers)
+- Our earlier go/no-go page used the same per-point method on **real Gemini Nano (CPU-only laptop)** with **3 synthetic scripts**. It transcribed all three correctly, matched the expected mark exactly on **2 of 3**, and was within 1 mark on all 3.
+  Synthetic handwriting is easier than real handwriting, so this validates the method, not accuracy on real pupils' work.
+- We have not yet measured accuracy on real scripts or time saved per class. That is the next step.
+
+## What's next for RedBiro
+- A pilot with real teachers and real (consented, anonymised) scripts to measure agreement with teacher marks and time saved.
+- Multi-question papers: page detection and one rubric per question.
+- Printable feedback slips per pupil, and a roster import.
+- Android (Gemini Nano via ML Kit) for teachers who only have a phone.
+
+## Built with
+firebase-ai-logic, gemini-nano, gemini-api, chrome-prompt-api, firebase-app-check, firebase-remote-config, javascript, vite, indexeddb, playwright, vitest
+
+## Links (fill in)
+- Live app: <VERCEL URL>
+- Code: https://github.com/toirant/redbiro
+- Video: <YOUTUBE URL>
+
+## Submission summary (for the "what you built during the submission period" field)
+Everything in this repo was built during the submission period (Nov 2026). A same-method go/no-go test page was built and run first, and the app reuses its per-point marking logic.

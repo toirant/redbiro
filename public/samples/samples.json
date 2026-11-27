@@ -1,0 +1,64 @@
+{
+  "note": "Synthetic, computer-generated scripts. Not real students.",
+  "question": "Name the three states of matter and give one example of each.",
+  "guide": "1 mark for each correct state named: solid, liquid, gas (max 3).\n1 mark for each correct example that matches its state, e.g. solid: ice/stone/wood; liquid: water/oil/milk; gas: steam/air/oxygen (max 3).\nAn example under the wrong state gets 0. 'Heat' or 'rain' are not states of matter.\nIgnore spelling mistakes if the meaning is clear.",
+  "max": 6,
+  "checks": [
+    "Names solid as a state of matter",
+    "Names liquid as a state of matter",
+    "Names gas as a state of matter",
+    "Gives a correct solid example (ice, stone, wood, iron)",
+    "Gives a correct liquid example (water, oil, milk, kerosene)",
+    "Gives a correct gas example (steam, air, oxygen, cooking gas)"
+  ],
+  "scripts": [
+    {
+      "file": "sample-1-amaka.png",
+      "text": "Name: Amaka (Q3)\nSolid - ice\nLiquid - water\nGas - steam",
+      "expected": 6,
+      "why": "All three states with matching examples."
+    },
+    {
+      "file": "sample-2-tunde.png",
+      "text": "Name: Tunde (Q3)\nSolid e.g. stone.\nLiquid e.g. ice.\nGas.",
+      "expected": 4,
+      "why": "Ice is not a liquid example; no gas example."
+    },
+    {
+      "file": "sample-3-chidi.png",
+      "text": "Name: Chidi (Q3)\nThe states are solid, water\nand heat. Example is rain",
+      "expected": 1,
+      "why": "Only 'solid' earns a mark."
+    },
+    {
+      "file": "sample-4-zainab.png",
+      "text": "Name: Zainab (Q3)\n1. Solid - wood\n2. Liquid - milk\n3. Gas - oxygen",
+      "expected": 6,
+      "why": "Full marks."
+    },
+    {
+      "file": "sample-5-bolu.png",
+      "text": "Name: Bolu (Q3)\nsolid - stone\nliquid - steam\ngas - air",
+      "expected": 5,
+      "why": "Steam is a gas, not a liquid example."
+    },
+    {
+      "file": "sample-6-ifeoma.png",
+      "text": "Name: Ifeoma (Q3)\nSolid, liquid and gas.",
+      "expected": 3,
+      "why": "States only, no examples."
+    },
+    {
+      "file": "sample-7-musa.png",
+      "text": "Name: Musa (Q3)\nIce is a solid.\nWater is a liquid.",
+      "expected": 4,
+      "why": "Gas missing entirely."
+    },
+    {
+      "file": "sample-8-ngozi.png",
+      "text": "Name: Ngozi (Q3)\nSolid - iron\nLiquid - kerosine\nGas - cooking gas",
+      "expected": 6,
+      "why": "Local examples; spelling of kerosene ignored."
+    }
+  ]
+}
