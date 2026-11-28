@@ -89,7 +89,8 @@ async function callJSON(kind, mode, parts, { signal } = {}) {
     const t0 = performance.now();
     let res;
     try {
-      res = await m.generateContent(parts, signal ? { signal } : undefined);
+      // 5 minutes: CPU Nano can take well over a minute per call; the SDK default is 180 s.
+        res = await m.generateContent(parts, { timeout: 300_000, ...(signal ? { signal } : {}) });
     } finally {
       ms += performance.now() - t0;
     }

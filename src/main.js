@@ -220,7 +220,7 @@ function scriptsPane() {
       <button data-act="remark-all" ${busy || !S.scripts.some((s) => s.result) ? "disabled" : ""}>Re-mark all</button>
       ${criteriaReady(t.criteria, t.max) ? "" : `<span class="warnText">Finish the rubric first.</span>`}
     </div>
-    <p class="hint">On a CPU-only laptop Gemini Nano takes up to a minute per script. The timer counts only time spent marking.</p>
+    <p class="hint">Nano first transcribes the photo, then ticks every check against that text. On a CPU-only laptop each script can take one to two minutes. The timer counts only marking time. Re-mark reuses the transcription unless you press Re-read photo.</p>
   </div>
   <div class="thumbs">
     ${S.scripts.map((s) => `<div class="thumb">
@@ -245,9 +245,9 @@ function reviewCard(s) {
         ${r.rubricVersion !== t.rubricVersion ? `<span class="badge warn">Rubric changed: re-mark</span>` : ""}
         <span class="badge mut">${(r.ms / 1000).toFixed(1)} s</span></div>
       <ul class="ticks">${r.checks.map((c) => `<li><button class="tickbtn ${c.met ? "met" : "miss"}" data-act="flip" data-id="${s.id}" data-check="${esc(c.id)}" title="Click to change">${c.met ? "✓" : "✗"}</button>
-        <div><span>${esc(c.description)}${c.points > 1 ? ` (${c.points})` : ""}</span>${c.overridden ? ` <em class="you">changed by you</em>` : ""}<small>${esc(c.evidence)}</small></div></li>`).join("")}</ul>
+        <div><span>${esc(c.description)}${c.points > 1 ? ` (${c.points})` : ""}</span>${c.overridden ? ` <em class="you">changed by you</em>` : ""}${c.inconsistent ? ` <em class="you">reason does not match the tick</em>` : ""}<small>${esc(c.evidence)}</small></div></li>`).join("")}</ul>
       ${r.misconception ? `<p class="misc">Main mistake: ${esc(r.misconception)}</p>` : ""}
-      <details><summary>What Gemini Nano read</summary><pre>${esc(r.transcription)}</pre></details>
+      <div class="readback"><h4>What Gemini Nano read</h4><pre>${esc(r.transcription || "(no transcription)")}</pre></div>
       <div class="row">
         <button class="small" data-act="reviewed" data-id="${s.id}">${r.reviewed ? "✓ Checked" : "Looks right"}</button>
         <button class="ghost small" data-act="reread" data-id="${s.id}" ${S.busy ? "disabled" : ""}>Re-read photo</button>

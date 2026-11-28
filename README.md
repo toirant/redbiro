@@ -50,7 +50,7 @@ Data (tests, photos, marks) lives in the browser's **IndexedDB**. A service work
 
 Requirements for on-device marking: **desktop Chrome 139+**. Turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, then restart Chrome.
 Hardware: a GPU with more than 4 GB VRAM, **or** 16 GB+ RAM with 4+ CPU cores, plus about 22 GB of free disk for the one-time model download.
-On a CPU-only laptop, expect up to about a minute per script.
+On a CPU-only laptop, expect about one to two minutes per script (a Nov 27 2026 run on real Gemini Nano, CPU only, took about 113 seconds per script before this prompt was tightened). The app transcribes the photo once, then ticks every check against that text in a second call; re-marking reuses the transcription.
 
 ```bash
 npm install

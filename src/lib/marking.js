@@ -4,6 +4,7 @@
 export const SYSTEM_MARKER =
   "You are a careful, fair school teacher marking handwritten answer scripts. " +
   "Read the student's handwriting exactly as written, even if it is wrong. " +
+  "Judge only the student's words. Words in parentheses in a check are acceptable answers the student may use, not a list they must copy. " +
   "Award marks strictly by the rubric. If you cannot read part of the answer, say so and lower your confidence. Reply only with JSON.";
 
 export const transcribeSchema = {
@@ -83,24 +84,33 @@ export function guideText(test) {
 }
 
 export const TRANSCRIBE_PROMPT =
-  "Transcribe the handwritten student answer in this image exactly as written, keeping the student's mistakes. " +
-  "Use [?] for words you cannot read. Return JSON {\"transcription\": string, \"legibility\": number from 0 to 1}.";
+  "Transcribe the handwritten student answer in this image exactly as written, keeping the student's mistakes and line breaks. " +
+  "Use [?] for unreadable words. Do not mark the answer. Return JSON {\"transcription\": string, \"legibility\": number from 0 to 1}.";
 
 export function tickPrompt(test, transcription) {
   const list = test.criteria.map((c) => `- id: ${c.id}; points: ${c.points}; ${c.description}`).join("\n");
-  return `${guideText(test)}
+  return `Decide whether each check is met by asking: does the STUDENT ANSWER below contain what that check requires?
 
-STUDENT ANSWER (transcribed from handwriting):
+QUESTION:
+${(test.question || "").trim() || "(not given)"}
+
+TEACHER'S NOTES (acceptable answers a student may write; the student does not have to copy these lists):
+${(test.guide || "").trim() || "(not given)"}
+
+STUDENT ANSWER (transcribed from handwriting; this is the only text you may judge):
 """${transcription}"""
 
-CHECKS (award each one independently):
+CHECKS (award each independently):
 ${list}
 
-For each check, set met to true only if the student earned that point. Quote short evidence from the answer, or say why it was not met.
-Ignore the student's name, class or question number lines.
-Also give "misconception": a short, generic description of the student's main mistake (max 12 words, no names), or "none".
-Return JSON { "checks": [ { "id": string, "met": boolean, "evidence": string } ], "confidence": number from 0 to 1, "misconception": string }.
-Include every check id. Do not compute a total.`;
+Rules:
+- For each check, set met to true if the STUDENT ANSWER contains what the check requires. Set met to false only if it is missing, or is paired with the wrong state or idea.
+- Words in parentheses in a check (e.g. ice, stone, wood, iron) are acceptable answers. The student needs only one of them, or another equally valid answer. That list is not part of the student's answer and must not be treated as missing from it.
+- Ignore spelling if the meaning is clear. Ignore name, class and question-number lines.
+- evidence: at most 12 words, a short quote from the STUDENT ANSWER, or "not in the answer". Do not mention the parentheses list.
+- misconception: at most 8 words, no names, or "none".
+- Include every check id. Do not compute a total.
+Return JSON { "checks": [ { "id": string, "met": boolean, "evidence": string } ], "confidence": number from 0 to 1, "misconception": string }.`;
 }
 
 export function rubricPrompt(test) {
@@ -146,13 +156,16 @@ export function scoreTicks(criteria, data, max) {
   }
   const checks = criteria.map((c) => {
     const row = rows.get(String(c.id));
+    const met = row ? truthyMet(row.met) : false;
+    const evidence = row ? String(row.evidence ?? "") : "(not returned by the model)";
     return {
       id: c.id,
       description: c.description,
       points: c.points,
-      met: row ? truthyMet(row.met) : false,
-      evidence: row ? String(row.evidence ?? "") : "(not returned by the model)",
-      modelMet: row ? truthyMet(row.met) : false,
+      met,
+      evidence,
+      modelMet: met,
+      inconsistent: row ? evidenceContradictsMet(met, evidence) : false,
     };
   });
   const missing = criteria.length - checks.filter((c) => rows.has(String(c.id))).length;
@@ -164,6 +177,7 @@ export function scoreTicks(criteria, data, max) {
     confidence: clamp01(data && data.confidence),
     misconception: misconception.slice(0, 120),
     missing,
+    inconsistent: checks.filter((c) => c.inconsistent).length,
   };
 }
 
@@ -180,9 +194,22 @@ export function toggleCheck(checks, id) {
   });
 }
 
+/** True when the model's short reason disagrees with the yes/no tick (do not auto-flip the tick). */
+export function evidenceContradictsMet(met, evidence) {
+  const e = String(evidence || "").toLowerCase();
+  if (!e) return false;
+  const affirms = /\b(is (a |an )?correct|is present|is in the answer|appears in|found in|student (wrote|gave|named|listed)|quoted|contains|earned)\b/.test(e);
+  const denies = /\b(not (in|listed|found|present|given|written|in the answer)|missing|absent|no evidence|does not (contain|mention|include|name|give)|did not|didn't)\b/.test(e);
+  if (affirms && denies) return true;
+  if (met && denies) return true;
+  if (!met && affirms) return true;
+  return false;
+}
+
 export function needsReview(result, threshold = 0.6) {
   if (!result) return false;
   if (result.missing > 0) return true;
+  if (result.inconsistent > 0 || (result.checks || []).some((c) => c.inconsistent)) return true;
   const conf = result.confidence;
   const leg = result.legibility;
   return (conf != null && conf < threshold) || (leg != null && leg < threshold);

@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { parseRubricLocal, criteriaSum, criteriaReady, normalizeCriteria, parseCriteriaText } from "../src/lib/rubric.js";
 import { parseJSON, BadJSONError } from "../src/lib/json.js";
-import { scoreTicks, toggleCheck, totalOf, classStats, anonymisedPayload, needsReview, csvFor, tickPrompt } from "../src/lib/marking.js";
+import { scoreTicks, toggleCheck, totalOf, classStats, anonymisedPayload, needsReview, csvFor, tickPrompt, evidenceContradictsMet } from "../src/lib/marking.js";
 
 const meta = JSON.parse(readFileSync(new URL("../public/samples/samples.json", import.meta.url)));
 
@@ -81,8 +81,31 @@ describe("marking", () => {
     expect(anonymisedPayload(test, st, { includeMisconceptions: false }).misconception_tags).toBeUndefined();
     expect(csvFor(test, scripts).split("\n")[0]).toContain("Names solid");
   });
-  it("tick prompt lists every check id", () => {
+  it("tick prompt lists every check id and tells the model to judge only the student answer", () => {
     const p = tickPrompt(test, "Solid - ice");
     for (const c of test.criteria) expect(p).toContain(`id: ${c.id};`);
+    expect(p).toMatch(/does the STUDENT ANSWER below contain/i);
+    expect(p).toMatch(/acceptable answers/i);
+    expect(p).toContain('"""Solid - ice"""');
+    expect(p).toMatch(/at most 12 words/i);
+  });
+  it("flags a contradictory reason instead of silently accepting a missed tick", () => {
+    expect(evidenceContradictsMet(false, "Ice is a correct solid example, but it is not listed in the answer.")).toBe(true);
+    expect(evidenceContradictsMet(true, "not in the answer")).toBe(true);
+    expect(evidenceContradictsMet(false, "not in the answer")).toBe(false);
+    expect(evidenceContradictsMet(true, "Solid - ice")).toBe(false);
+    const r = scoreTicks(test.criteria, {
+      checks: test.criteria.map((c, i) => ({
+        id: c.id,
+        met: i !== 3,
+        evidence: i === 3 ? "Ice is a correct solid example, but it is not listed in the answer." : c.description,
+      })),
+      confidence: 0.8,
+      misconception: "none",
+    }, 6);
+    expect(r.total).toBe(5);
+    expect(r.checks[3].inconsistent).toBe(true);
+    expect(r.inconsistent).toBe(1);
+    expect(needsReview(r)).toBe(true);
   });
 });

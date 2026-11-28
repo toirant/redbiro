@@ -130,3 +130,7 @@ label.check { display: flex; gap: 8px; align-items: center; color: var(--ink); f
   .layout { grid-template-columns: 1fr; } .side { position: static; } .grid2, .review { grid-template-columns: 1fr; }
   .how, .tiles { grid-template-columns: repeat(2, 1fr); }
 }
+
+.readback { margin: 12px 0; }
+.readback h4 { margin: 0 0 6px; font-size: 13px; color: var(--mut); font-weight: 600; }
+.readback pre { margin: 0; }
