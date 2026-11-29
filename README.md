@@ -6,6 +6,8 @@ RedBiro is a Chrome web app for teachers of very large classes. The teacher phot
 
 **Live app:** https://redbiro.vercel.app (open in desktop Chrome with Gemini Nano for on-device marking; add `?mock=1` to try it with the test double)
 
+**Demo video:** [RedBiro — Mark a whole class on your laptop](https://www.youtube.com/watch?v=VV8ALToC-tY) (English, 2:49). A real Gemini Nano run on a laptop CPU, using the eight synthetic sample scripts.
+
 Built for [#BuildHybridAI 2026](https://firebasehybridaihackathon.devpost.com/) with **Firebase AI Logic hybrid inference** (`firebase/ai`, `getGenerativeModel({ mode: InferenceMode.* })`).
 
 > "Red biro" is what many West African teachers call the red pen they mark with.
@@ -50,7 +52,7 @@ Data (tests, photos, marks) lives in the browser's **IndexedDB**. A service work
 
 Requirements for on-device marking: **desktop Chrome 139+**. Turn on `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`, then restart Chrome.
 Hardware: a GPU with more than 4 GB VRAM, **or** 16 GB+ RAM with 4+ CPU cores, plus about 22 GB of free disk for the one-time model download.
-On a CPU-only laptop, expect about one to two minutes per script (a Nov 27 2026 run on real Gemini Nano, CPU only, took about 113 seconds per script before this prompt was tightened). The app transcribes the photo once, then ticks every check against that text in a second call; re-marking reuses the transcription.
+On a CPU-only laptop, expect about two to four minutes of wall time per script. A 27 Nov 2026 run on real Gemini Nano (CPU only) took about 113 seconds of model time per script; later runs, including the demo video, were still about two minutes of model time (Amaka 115.9 s). The app transcribes the photo once, then ticks every check against that text in a second call; re-marking reuses the transcription.
 
 ```bash
 npm install
@@ -86,6 +88,7 @@ Without Nano and without mock, the privacy lock refuses to mark. If a Firebase p
 ## Results so far (honest)
 - An earlier go/no-go page using the same per-point method ran on real Gemini Nano (CPU) on my laptop. On **3 synthetic scripts** it transcribed all three correctly, matched the expected mark exactly on **2 of 3**, and was **within 1 mark on all 3**.
   Synthetic scripts are easier than real handwriting, so this shows only that the method works. It is not a measure of accuracy on real pupils' work.
+- The [demo video](https://www.youtube.com/watch?v=VV8ALToC-tY) is a later real-Nano run of the **8 synthetic sample scripts**. All 8 were marked on the laptop (**0** marked in the cloud, **0 KB** of student work uploaded). Model time was about two minutes per script; wall time on a laptop CPU can be about two to four minutes. Amaka (expected 6) was marked 6/6. Other scripts in that run did not all match the expected sample marks. The video shows the class report totals, distribution, per-check bars, mistake tags and the anonymised JSON payload; it does not show a finished cloud re-teach report.
 - Not yet measured: accuracy on real pupils' handwriting, and time saved per class.
 
 ## Project layout

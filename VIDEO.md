@@ -1,3 +1,5 @@
+**Submitted video (public):** https://www.youtube.com/watch?v=VV8ALToC-tY (2:49). The shot list below was the planned script; the submitted cut follows the real footage and does not include a finished cloud re-teach report.
+
 # Demo video plan (target 2:45, hard limit 3:00)
 
 Record on **your laptop in desktop Chrome**, where Gemini Nano runs. Use 1080p screen capture with the cursor visible. Show no real pupils' names or faces and no third-party logos.
